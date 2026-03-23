@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SEKER · SANDSTORM V4</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0b07;
+  --glass:rgba(255,220,160,0.05);
+  --border:rgba(255,220,160,0.12);
+  --text:#f5e6c8;
+  --muted:#bfae8a;
+  --accent:#e0b97a;
+  --danger:#ff3b30;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Inter',sans-serif;
+  background:radial-gradient(circle at 50% 20%,#2a1f14,#0b0704 70%);
+  color:var(--text);
+  height:100vh;
+  overflow:hidden;
+}
+
+.top{
+  position:fixed;top:0;left:0;right:0;height:64px;
+  backdrop-filter:blur(12px);
+  background:var(--glass);
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  padding:0 24px;z-index:10;
+}
+
+.room{
+  position:absolute;top:64px;bottom:0;left:0;right:0;
+  padding:20px;
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:10px;
+  overflow:auto;
+}
+
+.rack{
+  position:relative;
+  padding:10px;
+  border-radius:8px;
+  background:var(--glass);
+  border:1px solid var(--border);
+  cursor:pointer;
+  transition:.15s;
+  font-size:11px;
+}
+
+.rack:hover{
+  transform:scale(1.08);
+  border-color:var(--accent);
+}
+
+.rack.red{
+  border-color:var(--danger);
+  box-shadow:0 0 12px rgba(255,60,40,.4);
+}
+
+.led{
+  position:absolute;
+  top:5px;right:5px;
+  width:6px;height:6px;border-radius:50%;
+  background:var(--accent);
+}
+
+.rack.red .led{
+  background:var(--danger);
+  box-shadow:0 0 8px var(--danger);
+}
+
+.panel{
+  position:fixed;inset:0;
+  background:rgba(10,7,3,.95);
+  display:none;flex-direction:column;
+  z-index:20;
+}
+.panel.active{display:flex}
+
+.panel-body{padding:20px;display:grid;gap:10px}
+
+.card{padding:12px;border:1px solid var(--border);border-radius:8px}
+.alert{color:var(--danger)}
+
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>SEKER · OPERATION SANDSTORM</div>
+  <div id="status">OBJECTIVE: UNKNOWN</div>
+</div>
+
+<div class="room" id="room"></div>
+
+<div class="panel" id="panel">
+  <div class="panel-body" id="panelContent"></div>
+</div>
+
+<script>
+const letters=['A','B','C','D','E'];
+const room=document.getElementById('room');
+const status=document.getElementById('status');
+
+// OBJECTIF RANDOM
+const targetLetter=letters[Math.floor(Math.random()*letters.length)];
+const targetNumber=Math.floor(Math.random()*39)+1;
+const targetId=targetLetter+targetNumber;
+
+// zones rouges (indices)
+let redZones=[];
+for(let i=0;i<25;i++){
+  let l=letters[Math.floor(Math.random()*letters.length)];
+  let n=Math.floor(Math.random()*39)+1;
+  redZones.push(l+n);
+}
+
+letters.forEach(l=>{
+  for(let i=1;i<=39;i++){
+    const id=l+i;
+    const rack=document.createElement('div');
+    rack.className='rack';
+
+    if(redZones.includes(id)) rack.classList.add('red');
+
+    rack.innerHTML=`<div class="led"></div>${id}`;
+    rack.onclick=()=>interact(id);
+
+    room.appendChild(rack);
+  }
+});
+
+function interact(id){
+  const panel=document.getElementById('panel');
+  const content=document.getElementById('panelContent');
+
+  if(id===targetId){
+    content.innerHTML=`<div class="card alert">TARGET FOUND → ${id}</div>`;
+    status.innerText='MISSION COMPLETE';
+  }
+  else if(redZones.includes(id)){
+    content.innerHTML=`<div class="card alert">SUSPICIOUS NODE → ${id}</div>`;
+  }
+  else{
+    content.innerHTML=`<div class="card">EMPTY NODE → ${id}</div>`;
+  }
+
+  // pièges aléatoires
+  if(Math.random()<0.1){
+    content.innerHTML+=`<div class="card alert">TRAP ACTIVATED → SYSTEM ALERT</div>`;
+    status.innerText='DETECTED BY SEKER';
+  }
+
+  panel.classList.add('active');
+
+  setTimeout(()=>panel.classList.remove('active'),1200);
+}
+</script>
+
+</body>
+</html>
